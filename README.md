@@ -1,3 +1,5 @@
+<img src="https://nona9614.github.io/staquia/brand/staquia.svg" alt="" width="72" align="right" />
+
 # staquia
 
 [![PyPI](https://img.shields.io/pypi/v/staquia.svg)](https://pypi.org/project/staquia/)

@@ -8,6 +8,8 @@ Select a version below to view the changelog history:
 
 ## Unreleased
 
+- The README and the API reference show the Staquia icon, as its logo and favicon.
+
 ## V0.1.1
 
 The same positions as 0.1.0, the JavaScript library 0.8.0 and the Rust crate 0.3.1.
