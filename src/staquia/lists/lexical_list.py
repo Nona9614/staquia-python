@@ -31,9 +31,11 @@ class LexicalList(Generic[T]):
     ...     position: str = ""
     >>> items = LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15))
     >>> for task in (Task(1), Task(2), Task(3)):
-    ...     _ = items.append(task)
-    >>> moved = items.move(3, after=1, before=2).unwrap()  # only task 3 changes
-    >>> moved.value
+    ...     added = items.append(task)
+    ...     if not added.ok:
+    ...         print(added.error)
+    >>> moved = items.move(3, after=1, before=2)  # only task 3 changes
+    >>> print(moved.value.value if moved.ok else moved.error)
     Task(id=3, position='mmmmmn')
     >>> [item.id for item in items]
     [1, 3, 2]

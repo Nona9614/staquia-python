@@ -1,4 +1,4 @@
-"""Errors returned inside an ``Err``; every one is an exception, so ``unwrap()`` can raise it."""
+"""Errors returned inside an ``Err``; every one is an exception, so it can be raised and caught like any other."""
 
 from staquia.errors.base import StaquiaError
 from staquia.errors.create import CreateError

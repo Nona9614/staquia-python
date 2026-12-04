@@ -1,8 +1,8 @@
 """The outcome of an operation that can fail: an ``Ok`` with a ``value``, or an ``Err`` with an ``error``.
 
 The library returns its errors instead of raising them, so a warning like ``ThresholdReachedError`` can carry a
-valid position. Check the result with ``match`` (or ``result.ok``), or call ``unwrap()`` to get the value and raise
-the error, like any other Python exception.
+valid position. Check the result with ``match`` (or ``result.ok``) and handle the error. ``unwrap()`` returns the
+value or raises the error without saying why it was not expected: keep it as a last resort, for scripts and tests.
 
 >>> from staquia.result import Err, Ok
 >>> def half(number: int) -> Ok[int] | Err[ValueError]:
@@ -13,10 +13,10 @@ the error, like any other Python exception.
 ...     case Err(error):
 ...         print(error)
 5
->>> half(3).unwrap()
-Traceback (most recent call last):
-    ...
-ValueError: 3 is odd
+>>> result = half(3)
+>>> if not result.ok:
+...     print(result.error)
+3 is odd
 """
 
 from __future__ import annotations
@@ -60,7 +60,8 @@ class Ok(Generic[T_co]):
 class Err(Generic[E_co]):
     """A failed result, with its ``error``.
 
-    Every error of the library is an exception, so ``unwrap()`` raises it.
+    Every error of the library is an exception, so ``unwrap()`` raises it; prefer handling it, ``unwrap()`` is a last
+    resort for scripts and tests.
 
     >>> result = Err(ValueError("Something failed"))
     >>> result.ok, str(result.error)

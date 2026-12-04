@@ -64,6 +64,11 @@ class CreateError(StaquiaError, ValueError):
         )
 
     @classmethod
+    def unknown_noise(cls, value: object) -> CreateError:
+        """A noise that is not ``"off"``, ``"low"`` or ``"high"``."""
+        return cls(f"The noise must be 'off', 'low' or 'high' (got {value!r}).")
+
+    @classmethod
     def noise(cls, lz: int, noise: Noise) -> CreateError:
         """The noise doesn't leave 2 digits of ``lz`` for the order: ``lz`` must be at least ``noise.digits + 2``."""
         return cls(

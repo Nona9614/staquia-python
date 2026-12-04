@@ -20,7 +20,7 @@ When an item is moved, only **its own** position changes, the surrounding items 
 
 To have a full detailed explanation you can go to the [documentation site](https://nona9614.github.io/staquia/#view=get-started&lang=python) (how positions work, using them in a database, error handling), and every class and function is in the [API reference](https://nona9614.github.io/staquia-python/staquia.html).
 
-This package is the Python version of the [staquia](https://github.com/Nona9614/staquia-js) JavaScript library (0.7.0) and the [staquia](https://github.com/Nona9614/staquia-rust) Rust crate (0.3.0). For the same system and operations all of them create **the same positions**, so a Python server can read and write the positions stored by a JavaScript app. The tests of the repository replay more than 50,000 operations recorded with the JavaScript library and assert the same strings.
+This package is the Python version of the [staquia](https://github.com/Nona9614/staquia-js) JavaScript library (0.8.0) and the [staquia](https://github.com/Nona9614/staquia-rust) Rust crate (0.3.1). For the same system and operations all of them create **the same positions**, so a Python server can read and write the positions stored by a JavaScript app. The tests of the repository replay more than 50,000 operations recorded with the JavaScript library and assert the same strings.
 
 - [Install](#install)
 - [Quick start](#quick-start)
@@ -49,7 +49,7 @@ Any object with an `id` and a `position` attribute works: a Django or SQLAlchemy
 
 ```pycon
 >>> from dataclasses import dataclass
->>> from staquia import LexicalList, Staquia
+>>> from staquia import Err, LexicalList, Ok, Staquia
 
 >>> @dataclass
 ... class Task:
@@ -59,15 +59,19 @@ Any object with an `id` and a `position` attribute works: a Django or SQLAlchemy
 
 >>> tasks = LexicalList(Staquia.alphabet())
 
->>> # Every new position ends with one random digit (the low noise of the presets)
->>> write = tasks.append(Task(1, "Write")).unwrap().value  # "mmmmm" and a random digit
->>> review = tasks.append(Task(2, "Review")).unwrap().value  # "mmmmn" and a random digit
->>> publish = tasks.append(Task(3, "Publish")).unwrap().value  # "mmmmo" and a random digit
+>>> # Every operation returns a Result: an Ok with the value, or an Err with what failed
+>>> for task in (Task(1, "Write"), Task(2, "Review"), Task(3, "Publish")):
+...     added = tasks.append(task)  # "mmmmm", "mmmmn" and "mmmmo", each with a random digit (the low noise)
+...     if not added.ok:
+...         print(added.error)  # for example a repeated id
 
 >>> # Moves "Publish" between "Write" and "Review": only its position changes, save this one row
->>> moved = tasks.move(3, after=1, before=2).unwrap()
->>> write.position < publish.position < review.position
-True
+>>> match tasks.move(3, after=1, before=2):
+...     case Ok(moved):
+...         print(moved.value.title, "is the only row to save")
+...     case Err(error):
+...         print(error)  # for example a gap with no room left
+Publish is the only row to save
 >>> [task.value.title for task in tasks]
 ['Write', 'Publish', 'Review']
 
@@ -107,9 +111,9 @@ Positions compare exactly as their strings, so a database sorts them with a plai
 - a character is above `U+FFFF`, or the range includes the surrogates (`U+D800` to `U+DFFF`), so Python, JavaScript, Rust, UTF-8 and UTF-16 compare them in the same order,
 - `ln` or `lz` is `0`, or `ln + lz` is above 32,
 - the threshold factor is not from `0` to `1`,
-- the noise doesn't leave 2 digits of `lz` for the order.
+- the noise is not `"off"`, `"low"` or `"high"`, or doesn't leave 2 digits of `lz` for the order.
 
-The presets never raise it.
+The same rules and messages as the JavaScript and Rust libraries. The presets without arguments never raise it.
 
 ### Presets
 
@@ -130,7 +134,9 @@ Any other set of characters works too, not only a range: `Staquia.from_character
 ```pycon
 >>> # The digits without the vowels: "0" is the zero, base 22
 >>> system = Staquia.from_characters("0bcdfghjklmnpqrstvwxyz", 5, 15, 0.15)
->>> print(system.start().unwrap())
+>>> start = system.start()
+>>> if start.ok:
+...     print(start.value)
 nnnnn0
 
 ```
@@ -140,15 +146,28 @@ nnnnn0
 ```pycon
 >>> system = Staquia.create("!", "a", "z", 5, 15, 0.15)
 
->>> start = system.start().unwrap()  # the middle digit, as much room before as after
->>> after = system.next(start).unwrap()
->>> before = system.previous(start).unwrap()
->>> core = system.core(start, after).unwrap()  # between both, in either order
->>> print(start, after, before, core)
-mmmmm! mmmmn! mmmml! mmmmmn
+>>> # Every function returns a Result: match it to get the position, or what failed
+>>> match system.start():  # the middle digit, as much room before as after
+...     case Ok(start):
+...         print(start)
+...     case Err(error):
+...         print(error)
+mmmmm!
+
+>>> match system.next(start), system.previous(start):
+...     case Ok(after), Ok(before):
+...         print(after, before)
+mmmmn! mmmml!
+
+>>> match system.core(start, after):  # between both, in either order
+...     case Ok(core):
+...         print(core)
+mmmmmn
 
 >>> # From a stored string; shorter strings are completed with zeroes to the right
->>> print(system.forge("xy").unwrap())
+>>> forged = system.forge("xy")
+>>> if forged.ok:
+...     print(forged.value)
 xy!!!!
 
 >>> # Positions compare, sort and hash with the same order as their strings
@@ -161,7 +180,7 @@ A `Position` is an immutable value: its digits and the signature of the system t
 
 ## Results and errors
 
-Every operation that can fail returns a `Result`: an `Ok` with its `value`, or an `Err` with its `error`. Check `result.ok`, `match` it, or call `unwrap()`, which returns the value or raises the error.
+Every operation that can fail returns a `Result`: an `Ok` with its `value`, or an `Err` with its `error`. Check `result.ok` or `match` it, and handle the error: it tells what failed and how to fix it. `unwrap()` returns the value or raises the error, without saying why it was not expected: keep it as a last resort, for scripts and tests.
 
 ```pycon
 >>> from staquia import Err, InvalidCharacterError, Ok, ThresholdReachedError
@@ -181,7 +200,7 @@ mmmmmmmmmmmmmmmmm
 
 ```
 
-Errors are returned, not raised, because some of them are warnings with a valid position inside. They are still exceptions (`StaquiaError` is the base of them all), so `unwrap()` raises them and they can be pickled across processes (Celery, multiprocessing).
+Errors are returned, not raised, because some of them are warnings with a valid position inside. They are still exceptions (`StaquiaError` is the base of them all), so `except StaquiaError` catches them when you raise one, and they can be pickled across processes (Celery, multiprocessing).
 
 | Error | When |
 | --- | --- |
@@ -220,12 +239,17 @@ When an operation fails, neither the list nor your values are changed. The opera
 ```pycon
 >>> tasks = LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15))
 >>> for task_id in range(1, 41):
-...     _ = tasks.append(Task(task_id, f"Task {task_id}"))
+...     added = tasks.append(Task(task_id, f"Task {task_id}"))
+...     if not added.ok:
+...         print(added.error)
 
 >>> # Moves new tasks again and again into the same gap, until it is full
 >>> after = 10
 >>> for task_id in range(41, 300):
-...     _ = tasks.append(Task(task_id, "New"))
+...     added = tasks.append(Task(task_id, "New"))
+...     if not added.ok:
+...         print(added.error)
+...         break
 ...     moved = tasks.move(task_id, after=after, before=11)
 ...     if not moved.ok:
 ...         break
@@ -233,8 +257,11 @@ When an operation fails, neither the list nor your values are changed. The opera
 
 >>> moved.error.kind
 <LexicalErrorKind.POSITION: 'position'>
->>> repaired = tasks.repair(after).unwrap()  # the rows to save, in one transaction
->>> len(repaired) <= 17
+>>> match tasks.repair(after):
+...     case Ok(repaired):
+...         print(len(repaired) <= 17)  # the rows to save, in one transaction
+...     case Err(error):
+...         print(error)
 True
 >>> tasks.move(task_id, after=after, before=11).ok
 True
@@ -268,7 +295,9 @@ When two clients move an item into the same gap at the same time, both get the *
 >>> from staquia import Noise
 
 >>> system = Staquia.default(noise=Noise.HIGH)  # or noise="high"
->>> len(system.start().unwrap())  # N and two random digits
+>>> start = system.start()
+>>> if start.ok:
+...     print(len(start.value))  # N and two random digits
 7
 
 ```
@@ -297,7 +326,9 @@ The random digits come from **SplitMix64**, the same generator as the JavaScript
 >>> from staquia import noise_seed
 
 >>> noise_seed(42)
->>> print(Staquia.alphabet().start().unwrap())
+>>> start = Staquia.alphabet().start()
+>>> if start.ok:
+...     print(start.value)
 mmmmmt
 
 ```
@@ -310,7 +341,7 @@ The logic and the positions are the same; the API follows Python conventions:
 
 - Snake case and the names of Python's containers: `append` / `appendleft` instead of `push` / `unshift`, `remove(id)` instead of `delete`, `move(id, after=, before=)`, `sort(key=, reverse=)` instead of a comparator, `items.get(id)` instead of `find`, `items[i]` instead of `at`, iteration instead of `toArray()`, `items.selected = id` instead of `select`.
 - Keyword arguments instead of option objects: `Staquia.ascii(noise="high")`, `set(rows, untrusted=True)`, `repair(id, reach=16)`.
-- `create` and `from_characters` raise a `CreateError` for an invalid configuration (JavaScript doesn't validate it).
+- `create` and `from_characters` raise a `CreateError` for an invalid configuration, where JavaScript returns it in a `Result` (with `expect` for the quick path); the presets with keyword arguments too. Every other result is checked with `ok` or `match`.
 - `OverflowError` is `SystemOverflowError` (`OverflowError` is a Python built-in), and an edge of `N` is the same error with a `direction`.
 - `LexicalError.kind` instead of `type` (a Python built-in), as a string enum: `error.kind == "not-found"` works.
 - `Noise` is a string enum: `Noise.HIGH` or `"high"`.

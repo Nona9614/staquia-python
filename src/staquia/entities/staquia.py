@@ -17,11 +17,17 @@ class Staquia:
     ``create`` or ``from_characters``. An invalid configuration raises ``CreateError``; the presets never do. Every
     method that creates a position returns a ``Result``, with the position or the reason it could not be created.
 
+    >>> from staquia import Ok
     >>> system = Staquia.alphabet(noise="off")
-    >>> start = system.start().unwrap()
-    >>> following = system.next(start).unwrap()
-    >>> print(start, system.core(start, following).unwrap(), following)
-    mmmmm! mmmmmn mmmmn!
+    >>> match system.start():
+    ...     case Ok(start):
+    ...         print(start)
+    mmmmm!
+    >>> match system.next(start):
+    ...     case Ok(following):
+    ...         core = system.core(start, following)
+    ...         print(core.value if core.ok else core.error)
+    mmmmmn
     """
 
     __slots__ = ("_system",)

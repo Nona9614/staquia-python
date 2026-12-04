@@ -7,6 +7,9 @@ Select a version below to view the changelog history:
 
 ## Unreleased
 
+- The documentation handles every result (`match` or `ok` checks) instead of unwrapping it; `unwrap()` is documented as a last resort for scripts and tests.
+- An unknown noise (`noise="loud"`) raises a `CreateError` (`The noise must be 'off', 'low' or 'high' (got 'loud').`), like every other invalid configuration, instead of the `ValueError` of the `Noise` enum. `CreateError` is a `ValueError`, so `except ValueError` still catches it. The same check and message as the JavaScript library.
+
 ## V0.1.0
 
 The first version: the same positions as the JavaScript library 0.7.0 and the Rust crate 0.3.0.

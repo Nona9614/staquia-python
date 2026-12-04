@@ -64,7 +64,10 @@ def threshold_length(ln: int, lz: int, threshold: float) -> int:
 
 def noise_level(lz: int, noise: Noise | str) -> Noise:
     """The noise of a system: its digits are taken from ``lz``, which must leave 2 for the order."""
-    level = Noise(noise)
+    try:
+        level = Noise(noise)
+    except ValueError:
+        raise CreateError.unknown_noise(noise) from None
     if level is not Noise.OFF and lz < level.digits + 2:
         raise CreateError.noise(lz, level)
     return level

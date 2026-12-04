@@ -8,9 +8,9 @@ from typing import Any
 class StaquiaError(Exception):
     """Any error of the library: catch it to handle them all.
 
-    The errors are returned inside an ``Err`` (``Result.unwrap()`` raises them) and keep the data that explains them
-    as attributes. They can be pickled, so they can travel between processes (a Celery task, a process pool) with
-    their attributes.
+    The errors are returned inside an ``Err`` (match it with ``case Err(StaquiaError())``) and keep the data that
+    explains them as attributes. They can be pickled, so they can travel between processes (a Celery task, a process
+    pool) with their attributes.
     """
 
     def __reduce__(self) -> tuple[Any, ...]:

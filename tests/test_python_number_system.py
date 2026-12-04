@@ -54,6 +54,11 @@ def test_a_noise_needs_room_in_z() -> None:
         NumberSystem.from_range("!", "a", "z", ln=5, lz=3, threshold=0.15, noise="high")
 
 
+def test_an_unknown_noise_is_a_create_error() -> None:
+    with pytest.raises(CreateError, match=r"The noise must be 'off', 'low' or 'high' \(got 'loud'\)\."):
+        NumberSystem.from_range("!", "a", "z", ln=5, lz=15, threshold=0.15, noise="loud")
+
+
 def test_a_consecutive_set_is_the_same_system_as_its_range() -> None:
     letters = "!" + "".join(chr(c) for c in range(ord("a"), ord("z") + 1))
     sut = NumberSystem.from_characters(letters, ln=5, lz=15, threshold=0.15)

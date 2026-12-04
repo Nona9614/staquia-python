@@ -26,7 +26,9 @@ class NumberSystem:
     >>> system = NumberSystem.from_range("!", "a", "z", ln=5, lz=15, threshold=0.15)
     >>> system.base, system.lmax, system.lthreshold
     (27, 20, 17)
-    >>> print(system.start().unwrap())
+    >>> start = system.start()
+    >>> if start.ok:
+    ...     print(start.value)
     mmmmm!
     """
 

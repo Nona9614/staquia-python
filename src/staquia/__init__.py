@@ -5,15 +5,21 @@ only its own position changes, so a reordered list stored in a database writes o
 JavaScript library and the Rust crate.
 
 >>> from dataclasses import dataclass
->>> from staquia import LexicalList, Staquia
+>>> from staquia import Err, LexicalList, Ok, Staquia
 >>> @dataclass
 ... class Task:
 ...     id: int
 ...     position: str = ""
 >>> tasks = LexicalList(Staquia.alphabet(noise="off"))
 >>> for task_id in (1, 2, 3):
-...     _ = tasks.append(Task(task_id))
->>> tasks.move(3, after=1, before=2).unwrap().value  # the only row to save
+...     added = tasks.append(Task(task_id))
+...     if not added.ok:
+...         print(added.error)
+>>> match tasks.move(3, after=1, before=2):
+...     case Ok(moved):
+...         print(moved.value)  # the only row to save
+...     case Err(error):
+...         print(error)
 Task(id=3, position='mmmmmn')
 
 Start with ``Staquia`` (a number system and its positions) and ``LexicalList`` (a list that keeps the positions of your
