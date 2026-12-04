@@ -3,10 +3,13 @@
 Select a version below to view the changelog history:
 
 - [Unreleased](#unreleased)
+- [Staquia 0.1.0](#v010) **Current**
 
 ## Unreleased
 
-The first version, to be released as 0.1.0: the same positions as the JavaScript library 0.7.0 and the Rust crate 0.3.0.
+## V0.1.0
+
+The first version: the same positions as the JavaScript library 0.7.0 and the Rust crate 0.3.0.
 
 - **Systems:** `Staquia.create(zero, first, last, ln, lz, threshold, *, noise)`, `Staquia.from_characters(...)` and the presets `default`, `alphabet`, `ascii`, `url_safe` and `base36` (`ln = 5`, `lz = 20`, threshold `0.15`, low noise), each one with keyword overrides. An invalid configuration raises `CreateError`, a `ValueError`.
 - **Positions:** `start`, `next`, `previous`, `core`, `forge`, `from_digits`, `spread` and `stack_room`, returning `Ok` / `Err` results that work with `match`; `unwrap()` raises the error. `Position` is an immutable value that compares, hashes and pickles like its string.
