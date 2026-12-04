@@ -27,13 +27,19 @@ classifiers = [
 ]
 
 [project.urls]
-Documentation = "https://nona9614.github.io/staquia-js/#view=get-started&lang=python"
+Documentation = "https://nona9614.github.io/staquia/#view=get-started&lang=python"
+"API reference" = "https://nona9614.github.io/staquia-python/staquia.html"
 Repository = "https://github.com/Nona9614/staquia-python"
 Changelog = "https://github.com/Nona9614/staquia-python/blob/master/CHANGELOG.md"
 
 # Development only, never installed with the package
 [dependency-groups]
-dev = ["pytest>=8.3", "mypy>=1.13", "ruff>=0.8"]
+dev = [
+    "pytest>=8.3",
+    "mypy>=1.13",
+    "ruff>=0.8",
+    "pdoc>=16.0.0",
+]
 
 [build-system]
 requires = ["hatchling>=1.27"]

@@ -1,6 +1,24 @@
 """Lexicographic positions for lists users reorder: move an item, save one row.
 
-The same positions as the JavaScript library ``staquia`` and the Rust crate ``staquia``.
+Every item stores a short position string, and sorting those strings gives the order of the list. When an item is moved
+only its own position changes, so a reordered list stored in a database writes one row. The same positions as the
+JavaScript library and the Rust crate.
+
+>>> from dataclasses import dataclass
+>>> from staquia import LexicalList, Staquia
+>>> @dataclass
+... class Task:
+...     id: int
+...     position: str = ""
+>>> tasks = LexicalList(Staquia.alphabet(noise="off"))
+>>> for task_id in (1, 2, 3):
+...     _ = tasks.append(Task(task_id))
+>>> tasks.move(3, after=1, before=2).unwrap().value  # the only row to save
+Task(id=3, position='mmmmmn')
+
+Start with ``Staquia`` (a number system and its positions) and ``LexicalList`` (a list that keeps the positions of your
+objects in sync). The guides are at https://nona9614.github.io/staquia/ and the source at
+https://github.com/Nona9614/staquia-python.
 """
 
 from staquia.aggregates.noise.random import noise_seed
@@ -25,26 +43,27 @@ from staquia.result import Err, Ok, Result
 
 __version__ = "0.1.0"
 
-__all__ = [
-    "CollisionRiskError",
-    "CreateError",
-    "Direction",
-    "Err",
-    "InvalidCharacterError",
-    "Item",
-    "LexicalError",
-    "LexicalErrorKind",
-    "LexicalItem",
-    "LexicalList",
-    "Noise",
-    "Ok",
-    "Position",
-    "PositionError",
-    "Result",
+# In the order of the API reference: the entry points first, then the results, the noise and the errors
+__all__ = [  # noqa: RUF022
     "Staquia",
+    "LexicalList",
+    "LexicalItem",
+    "Item",
+    "Position",
+    "Result",
+    "Ok",
+    "Err",
+    "Noise",
+    "noise_seed",
+    "Direction",
     "StaquiaError",
-    "SystemMismatchError",
+    "CreateError",
+    "PositionError",
     "SystemOverflowError",
     "ThresholdReachedError",
-    "noise_seed",
+    "CollisionRiskError",
+    "SystemMismatchError",
+    "InvalidCharacterError",
+    "LexicalError",
+    "LexicalErrorKind",
 ]

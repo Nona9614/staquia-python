@@ -13,10 +13,10 @@ from staquia.result import Err, Ok, Result
 if TYPE_CHECKING:
     from staquia.lists.lexical_list import LexicalList
 
-Sorted = Result[tuple[list["LexicalItem[T]"], list["LexicalItem[T]"]], LexicalError]
 
-
-def sort(self: LexicalList[T], key: Callable[[T], Any] | None = None, reverse: bool = False) -> Sorted[T]:
+def sort(
+    self: LexicalList[T], key: Callable[[T], Any] | None = None, reverse: bool = False
+) -> Result[tuple[list[LexicalItem[T]], list[LexicalItem[T]]], LexicalError]:
     """Sorts the values by ``key`` (like ``list.sort``, stable) and stacks new positions from ``start``.
 
     Without a ``key`` the order doesn't change (``rebalance``). Every position is spaced again, so the affected items
@@ -54,6 +54,6 @@ def sort(self: LexicalList[T], key: Callable[[T], Any] | None = None, reverse: b
     return Ok((affected, list(self)))
 
 
-def rebalance(self: LexicalList[T]) -> Sorted[T]:
+def rebalance(self: LexicalList[T]) -> Result[tuple[list[LexicalItem[T]], list[LexicalItem[T]]], LexicalError]:
     """Spaces every position again keeping the order: the full repair when the list is crowded."""
     return sort(self)

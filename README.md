@@ -2,6 +2,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/staquia.svg)](https://pypi.org/project/staquia/)
 [![CI](https://github.com/Nona9614/staquia-python/actions/workflows/ci.yml/badge.svg)](https://github.com/Nona9614/staquia-python/actions/workflows/ci.yml)
+[![API](https://img.shields.io/badge/API-reference-blue.svg)](https://nona9614.github.io/staquia-python/staquia.html)
 [![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](#install)
 ![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
 ![typed](https://img.shields.io/badge/types-included-blue.svg)
@@ -17,7 +18,7 @@ Staquia is a configurable, zero dependency, lexicographic **position** algorithm
 
 When an item is moved, only **its own** position changes, the surrounding items never need to be updated. This makes it ideal for lists and tables stored in a database, where reordering one row should mean writing one row.
 
-To have a full detailed explanation you can go to the [documentation site](https://nona9614.github.io/staquia-js/#view=get-started&lang=python) (how positions work, using them in a database, error handling).
+To have a full detailed explanation you can go to the [documentation site](https://nona9614.github.io/staquia/#view=get-started&lang=python) (how positions work, using them in a database, error handling), and every class and function is in the [API reference](https://nona9614.github.io/staquia-python/staquia.html).
 
 This package is the Python version of the [staquia](https://github.com/Nona9614/staquia-js) JavaScript library (0.7.0) and the [staquia](https://github.com/Nona9614/staquia-rust) Rust crate (0.3.0). For the same system and operations all of them create **the same positions**, so a Python server can read and write the positions stored by a JavaScript app. The tests of the repository replay more than 50,000 operations recorded with the JavaScript library and assert the same strings.
 
@@ -257,7 +258,7 @@ CREATE TABLE tasks (
 );
 ```
 
-Read the rows `ORDER BY position` into a list with `set(rows)`, and save only the rows each operation returns. The [Database chapter](https://nona9614.github.io/staquia-js/#view=database&lang=python) has the collations of every database and how to migrate an integer order column.
+Read the rows `ORDER BY position` into a list with `set(rows)`, and save only the rows each operation returns. The [Database chapter](https://nona9614.github.io/staquia/#view=database&lang=python) has the collations of every database and how to migrate an integer order column.
 
 ## Concurrent edits (noise)
 
