@@ -3,9 +3,14 @@
 Select a version below to view the changelog history:
 
 - [Unreleased](#unreleased)
-- [Staquia 0.1.0](#v010) **Current**
+- [Staquia 0.1.1](#v011) **Current**
+- [Staquia 0.1.0](#v010)
 
 ## Unreleased
+
+## V0.1.1
+
+The same positions as 0.1.0, the JavaScript library 0.8.0 and the Rust crate 0.3.1.
 
 - The documentation handles every result (`match` or `ok` checks) instead of unwrapping it; `unwrap()` is documented as a last resort for scripts and tests.
 - An unknown noise (`noise="loud"`) raises a `CreateError` (`The noise must be 'off', 'low' or 'high' (got 'loud').`), like every other invalid configuration, instead of the `ValueError` of the `Noise` enum. `CreateError` is a `ValueError`, so `except ValueError` still catches it. The same check and message as the JavaScript library.
