@@ -6,4 +6,11 @@ Select a version below to view the changelog history:
 
 ## Unreleased
 
-- First version: the same positions as the JavaScript library 0.7.0 and the Rust crate 0.3.0.
+The first version, to be released as 0.1.0: the same positions as the JavaScript library 0.7.0 and the Rust crate 0.3.0.
+
+- **Systems:** `Staquia.create(zero, first, last, ln, lz, threshold, *, noise)`, `Staquia.from_characters(...)` and the presets `default`, `alphabet`, `ascii`, `url_safe` and `base36` (`ln = 5`, `lz = 20`, threshold `0.15`, low noise), each one with keyword overrides. An invalid configuration raises `CreateError`, a `ValueError`.
+- **Positions:** `start`, `next`, `previous`, `core`, `forge`, `from_digits`, `spread` and `stack_room`, returning `Ok` / `Err` results that work with `match`; `unwrap()` raises the error. `Position` is an immutable value that compares, hashes and pickles like its string.
+- **Errors:** `StaquiaError` and its subclasses, returned in an `Err` and picklable: `InvalidCharacterError`, `SystemOverflowError` (JavaScript's `OverflowError`, with the edges of `N` as a `direction`), `ThresholdReachedError`, `CollisionRiskError`, `SystemMismatchError`, `LexicalError` (with `kind`, `id` and the position error as `__cause__`) and `CreateError`.
+- **Noise:** `Noise.OFF`, `LOW` and `HIGH` (also the strings `"off"`, `"low"`, `"high"`), SplitMix64 with `noise_seed`, one state per thread, and a new seed in every forked process (gunicorn, Celery, multiprocessing).
+- **LexicalList:** `append`, `appendleft`, `remove`, `move(id, after=, before=)`, `set(rows, untrusted=)`, `sort(key=, reverse=)`, `rebalance` and `repair(id, reach=8)`, for any object with an `id` and a `position` attribute; it reads like a Python sequence (`len`, iteration, `reversed`, indexes, `in`, `get`).
+- **Tests:** the JavaScript specs ported with the same names, the cross-language fixtures (33,229 positions, 12,712 list operations, 7,334 seeded noisy operations) replayed identically, and the README and docstring examples as doctests. CI on Python 3.10 to 3.14 with ruff and strict mypy.

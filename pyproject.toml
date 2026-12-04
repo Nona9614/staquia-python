@@ -49,11 +49,11 @@ packages = ["src/staquia"]
 include = ["src/staquia", "tests", "README.md", "CHANGELOG.md", "LICENCE"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "src"]
+testpaths = ["tests", "src", "README.md"]
 # The repository root, so tests import their helpers as `tests.conftest`
 pythonpath = ["."]
 # Docstring examples are tests too, like the Rust doc tests
-addopts = ["--doctest-modules", "--import-mode=importlib", "--strict-markers", "-ra"]
+addopts = ["--doctest-modules", "--doctest-glob=README.md", "--import-mode=importlib", "--strict-markers", "-ra"]
 xfail_strict = true
 
 [tool.mypy]
