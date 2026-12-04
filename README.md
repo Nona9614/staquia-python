@@ -22,7 +22,7 @@ When an item is moved, only **its own** position changes, the surrounding items 
 
 To have a full detailed explanation you can go to the [documentation site](https://nona9614.github.io/staquia/#view=get-started&lang=python) (how positions work, using them in a database, error handling), and every class and function is in the [API reference](https://nona9614.github.io/staquia-python/staquia.html).
 
-This package is the Python version of the [staquia](https://github.com/Nona9614/staquia-js) JavaScript library (0.8.0) and the [staquia](https://github.com/Nona9614/staquia-rust) Rust crate (0.3.1), also available for [C#](https://github.com/Nona9614/staquia-csharp). For the same system and operations all of them create **the same positions**, so a Python server can read and write the positions stored by a JavaScript app. The tests of the repository replay more than 50,000 operations recorded with the JavaScript library and assert the same strings.
+This package is the Python version of the [staquia](https://github.com/Nona9614/staquia-js) JavaScript library (0.8.0) and the [staquia](https://github.com/Nona9614/staquia-rust) Rust crate (0.4.0), also available for [C#](https://github.com/Nona9614/staquia-csharp). For the same system and operations all of them create **the same positions**, so a Python server can read and write the positions stored by a JavaScript app. The tests of the repository replay more than 50,000 operations recorded with the JavaScript library and assert the same strings.
 
 - [Install](#install)
 - [Quick start](#quick-start)
