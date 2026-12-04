@@ -1,0 +1,81 @@
+[project]
+name = "staquia"
+dynamic = ["version"]
+description = "Lexicographic positions for lists users reorder: move an item, save one row."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENCE"]
+authors = [{ name = "Carlos Andres Briones Montellano" }]
+requires-python = ">=3.10"
+# Zero runtime dependencies, like the JavaScript and Rust libraries
+dependencies = []
+keywords = ["position", "order", "sort", "lexicographic", "fractional-indexing", "reorder", "drag-and-drop", "database"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Database",
+  "Topic :: Software Development :: Libraries",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Documentation = "https://nona9614.github.io/staquia-js/#view=get-started&lang=python"
+Repository = "https://github.com/Nona9614/staquia-python"
+Changelog = "https://github.com/Nona9614/staquia-python/blob/master/CHANGELOG.md"
+
+# Development only, never installed with the package
+[dependency-groups]
+dev = ["pytest>=8.3", "mypy>=1.13", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/staquia/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/staquia"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/staquia", "tests", "README.md", "CHANGELOG.md", "LICENCE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "src"]
+# The repository root, so tests import their helpers as `tests.conftest`
+pythonpath = ["."]
+# Docstring examples are tests too, like the Rust doc tests
+addopts = ["--doctest-modules", "--import-mode=importlib", "--strict-markers", "-ra"]
+xfail_strict = true
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["src", "tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "A", "C4", "SIM", "PIE", "RET", "RUF", "N", "PL"]
+ignore = [
+  "PLR0913", # Staquia.create takes the system definition as arguments, like JS and Rust
+  "PLR0917", # The same arguments, positional like in JS and Rust: create("!", "a", "z", 5, 15, 0.15)
+  "PLR2004", # Digit arithmetic uses small literal numbers
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+  "PLR0911", # The replays of the fixtures return one result per operation
+  "PLR0915",
+]
