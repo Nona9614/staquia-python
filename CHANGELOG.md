@@ -13,6 +13,7 @@ Select a version below to view the changelog history:
 - README: `isinstance(result, Err)` and `match` narrow in pyright and Pylance (`if result.ok:` only in mypy); the quick start annotates `LexicalList[Task]`; the shared database section and package table.
 - The not-ordered error of `set` names the two positions as they were received, and tells first to check that the database compares positions byte by byte (Postgres: `COLLATE "C"`): rows read with `ORDER BY position` come out of order with a wrong collation, and `untrusted=True` would hide that. Before, it only suggested `untrusted=True`.
 - The README and the API reference show the Staquia icon, as its logo and favicon.
+- README: the retry when two users move into the same gap (roll back, read again, move again); a position never equals a string, compare `str(position)`.
 
 ## V0.1.1
 
