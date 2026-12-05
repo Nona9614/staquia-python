@@ -133,6 +133,7 @@ def test_not_ordered_tells_both_items() -> None:
     error = LexicalError.not_ordered(2, 1, "mmmmn!", 5, "mmmmm!")
     assert error.kind is LexicalErrorKind.NOT_ORDERED
     assert "(index 2: id 5 'mmmmm!' is not after id 1 'mmmmn!')" in str(error)
+    assert 'COLLATE "C"' in str(error)
 
 
 @pytest.mark.parametrize(

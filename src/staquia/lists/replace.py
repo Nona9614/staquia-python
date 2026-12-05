@@ -45,7 +45,7 @@ def replace(
             previous, current = positions[i - 1], positions[i]
             assert previous is not None and current is not None
             if not previous < current:
-                return Err(LexicalError.not_ordered(i, rows[i - 1].id, str(previous), rows[i].id, str(current)))
+                return Err(LexicalError.not_ordered(i, rows[i - 1].id, rows[i - 1].position, rows[i].id, rows[i].position))
     # Everything is valid: replaces the content
     self.clear()
     affected: list[LexicalItem[T]] = []

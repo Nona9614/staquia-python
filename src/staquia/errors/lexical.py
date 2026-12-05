@@ -120,7 +120,8 @@ class LexicalError(StaquiaError):
         """``set`` received positions that are not in ascending order."""
         return cls(
             f"The positions are not in ascending order (index {index}: id {item_id!r} {position!r} is not after "
-            f"id {previous_id!r} {previous!r}). Use untrusted=True to sort and repair them.",
+            f"id {previous_id!r} {previous!r}). Check that the database compares positions byte by byte "
+            f'(Postgres: COLLATE "C"); if the rows really are unsorted, use untrusted=True to sort and repair them.',
             LexicalErrorKind.NOT_ORDERED,
             item_id,
         )
