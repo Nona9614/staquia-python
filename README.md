@@ -287,6 +287,8 @@ CREATE TABLE tasks (
 );
 ```
 
+Only PostgreSQL can defer the unique check to the end of the transaction. SQLite (whose default `BINARY` collation is already right: drop `COLLATE` and `DEFERRABLE`, keep a plain `UNIQUE (list_id, position)`), MySQL and SQL Server check it row by row or statement by statement, so a `repair` or `rebalance` saved row by row can fail: a new position may still belong to a row saved a moment later. Save those rows in two steps in the same transaction: first `UPDATE tasks SET position = CONCAT(' ', id) WHERE id IN (...)`, then the new positions.
+
 Read the rows `ORDER BY position` into a list with `set(rows)`, and save only the rows each operation returns. The [Database chapter](https://nona9614.github.io/staquia/#view=database&lang=python) has the collations of every database and how to migrate an integer order column.
 
 ## Concurrent edits (noise)
