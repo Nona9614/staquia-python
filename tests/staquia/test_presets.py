@@ -3,7 +3,7 @@ spacer's ``stack_room_agrees_with_next``)."""
 
 import pytest
 
-from staquia import Noise, Staquia, SystemOverflowError
+from staquia import Err, Noise, Staquia, SystemOverflowError
 
 
 def deterministic(sut: Staquia) -> Staquia:
@@ -75,7 +75,7 @@ def test_stack_room_agrees_with_next(first: str, last: str, ln: int) -> None:
     while True:
         room += 1
         result = sut.next(position)
-        if not result.ok:
+        if isinstance(result, Err):
             edge = result.error
             break
         position = result.value

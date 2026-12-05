@@ -87,7 +87,7 @@ def positions_between(
     assert reference is not None
     for _ in range(count):
         result = forger.next(system, reference) if left is not None else forger.previous(system, reference)
-        if not result.ok:
+        if isinstance(result, Err):
             return None
         reference = result.value
         positions.append(reference)

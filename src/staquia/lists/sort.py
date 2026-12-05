@@ -33,7 +33,7 @@ def sort(
         ids.reverse()
     system = self._system.system
     start = forger.start(system)
-    if not start.ok:
+    if isinstance(start, Err):
         return Err(LexicalError.from_position(start.error))
     # Checked without creating every position at once: a list of millions of items would hold them twice
     if room := spacer.stack_room(system, len(ids)):

@@ -17,7 +17,10 @@ class PositionError(StaquiaError):
     the error is about, ``None`` only for an ``InvalidCharacterError``.
     """
 
-    position: PositionLike | None
+    @property
+    def position(self) -> PositionLike | None:
+        """The position the error is about, ``None`` only for an ``InvalidCharacterError``."""
+        return None
 
 
 class SystemOverflowError(PositionError):
@@ -36,7 +39,12 @@ class SystemOverflowError(PositionError):
 
     __match_args__ = ("position", "length", "limit", "direction")
 
-    position: PositionLike
+    _position: PositionLike
+
+    @property
+    def position(self) -> PositionLike:
+        """The position the error is about."""
+        return self._position
 
     def __init__(self, position: PositionLike, length: int, limit: int, direction: Direction | None = None) -> None:
         if direction is None:
@@ -52,7 +60,7 @@ class SystemOverflowError(PositionError):
                 "value of the system."
             )
         super().__init__(message)
-        self.position = position
+        self._position = position
         self.length = length
         self.limit = limit
         self.direction = direction
@@ -71,14 +79,19 @@ can't be mixed.
 
     __match_args__ = ("position",)
 
-    position: PositionLike
+    _position: PositionLike
+
+    @property
+    def position(self) -> PositionLike:
+        """The position the error is about."""
+        return self._position
 
     def __init__(self, position: PositionLike) -> None:
         super().__init__(
             f'The position "{position}" was created by a system with a different configuration, positions of '
             "different systems can't be mixed."
         )
-        self.position = position
+        self._position = position
 
 
 class InvalidCharacterError(PositionError):
@@ -96,13 +109,10 @@ class InvalidCharacterError(PositionError):
 
     __match_args__ = ("string", "index")
 
-    position: None
-
     def __init__(self, string: str, index: int, digits: str = DIGITS) -> None:
         super().__init__(
             f"The character '{string[index]}' at index {index} of \"{string}\" is not a digit of the system ({digits})."
         )
-        self.position = None
         self.string = string
         self.index = index
 

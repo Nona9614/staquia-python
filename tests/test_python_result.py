@@ -14,6 +14,7 @@ def divide(number: int, by: int) -> Result[int, ZeroDivisionError]:
 def test_ok_holds_the_value() -> None:
     result = divide(10, 2)
     assert result.ok
+    assert isinstance(result, Ok)
     assert result.value == 5
     assert result.unwrap() == 5
     assert str(result) == "5"
@@ -22,6 +23,7 @@ def test_ok_holds_the_value() -> None:
 def test_err_holds_the_error() -> None:
     result = divide(10, 0)
     assert not result.ok
+    assert isinstance(result, Err)
     assert isinstance(result.error, ZeroDivisionError)
     assert str(result) == "by zero"
 

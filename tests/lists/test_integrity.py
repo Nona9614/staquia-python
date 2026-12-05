@@ -83,7 +83,8 @@ def test_lexical_list_delete_keeps_other_selection() -> None:
     items = create([1, 2])
     items.selected = 2
     items.remove(1).unwrap()
-    assert items.selected is not None and items.selected.id == 2
+    selected = items.selected
+    assert selected is not None and selected.id == 2
 
 
 def test_lexical_list_clear_and_set_clear_selection() -> None:

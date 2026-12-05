@@ -2,9 +2,14 @@
 
 Select a version below to view the changelog history:
 
+- [Unreleased](#unreleased)
 - [Staquia 0.1.2](#v012) **Current**
 - [Staquia 0.1.1](#v011)
 - [Staquia 0.1.0](#v010)
+
+## Unreleased
+
+- Pyright (and so Pylance) reports no errors in the package or the tests: the results are narrowed with `isinstance`, and `PositionError.position` is a read-only property, so `SystemOverflowError.position` and the other subclasses can be a `PositionLike` without `None`. CI runs pyright next to mypy.
 
 ## V0.1.2
 

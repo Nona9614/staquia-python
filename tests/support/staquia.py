@@ -1,6 +1,6 @@
 """Helpers of the ``Staquia`` tests: the system of the JavaScript specs and the order assertions."""
 
-from staquia import Position, PositionError, Result, Staquia, SystemMismatchError, SystemOverflowError
+from staquia import Err, Position, PositionError, Result, Staquia, SystemMismatchError, SystemOverflowError
 from staquia.errors import InvalidCharacterError
 
 ALPHABET = "!abcdefghijklmnopqrstuvwxyz"
@@ -24,18 +24,18 @@ def assert_before(left: Position, right: Position) -> None:
 
 
 def assert_overflow(result: Result[Position, PositionError]) -> None:
-    assert not result.ok
+    assert isinstance(result, Err)
     assert isinstance(result.error, SystemOverflowError)
 
 
 def assert_mismatch(result: Result[Position, PositionError]) -> None:
-    assert not result.ok
+    assert isinstance(result, Err)
     assert isinstance(result.error, SystemMismatchError)
 
 
 def assert_invalid(string: str, index: int) -> None:
     result = system().forge(string)
-    assert not result.ok
+    assert isinstance(result, Err)
     assert isinstance(result.error, InvalidCharacterError)
     assert result.error.index == index
 

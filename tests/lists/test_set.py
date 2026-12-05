@@ -2,6 +2,7 @@
 ``set(rows, untrusted=True)``."""
 
 import copy
+from collections.abc import Hashable
 
 import pytest
 
@@ -9,7 +10,7 @@ from staquia import LexicalItem, LexicalList
 from tests.support.lists import Value, assert_lexical_error, assert_links, create, ids, new, position
 
 
-def affected_ids(result: tuple[list[LexicalItem[Value]], LexicalList[Value]]) -> list[object]:
+def affected_ids(result: tuple[list[LexicalItem[Value]], LexicalList[Value]]) -> list[Hashable]:
     return ids(result[0])
 
 

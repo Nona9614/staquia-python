@@ -6,7 +6,7 @@ from staquia.aggregates import forger
 from staquia.entities.number_system import NumberSystem
 from staquia.entities.position import Position
 from staquia.errors.position import PositionError
-from staquia.result import Ok
+from staquia.result import Err, Ok
 
 
 def fill(system: NumberSystem, positions: list[Position | None]) -> bool:
@@ -67,7 +67,7 @@ def stack(
         return True
     result = forger.next(system, left) if left is not None else forger.start(system)
     for k in range(start, end):
-        if not result.ok:
+        if isinstance(result, Err):
             return False
         positions[k] = result.value
         if k + 1 < end:
@@ -79,7 +79,7 @@ def respace(system: NumberSystem, positions: list[Position | None]) -> PositionE
     """Gives every entry a new position, stacked from ``start``: the error if they don't fit."""
     result = forger.start(system)
     for i in range(len(positions)):
-        if not result.ok:
+        if isinstance(result, Err):
             return result.error
         positions[i] = result.value
         if i + 1 < len(positions):

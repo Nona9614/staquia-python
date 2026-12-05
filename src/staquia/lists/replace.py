@@ -90,7 +90,7 @@ def forge_rows(system: NumberSystem, rows: list[T], untrusted: bool) -> list[Pos
         reason: PositionError | None = None
         if stored:
             forged = system.forge(stored)
-            if forged.ok:
+            if isinstance(forged, Ok):
                 originals.append(forged.value)
                 continue
             reason = forged.error

@@ -34,3 +34,5 @@ jobs:
       - run: uv run ruff format --check
       - run: uv run ruff check
       - run: uv run mypy
+      # Pyright is what Pylance (VS Code) uses: a newcomer sees its errors in the editor, so keep it at 0
+      - run: uvx pyright@1.1.414

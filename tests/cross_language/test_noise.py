@@ -3,6 +3,7 @@ each scenario, so Python must draw the same random digits as JavaScript."""
 
 from staquia import (
     CollisionRiskError,
+    Err,
     LexicalList,
     Noise,
     Ok,
@@ -35,7 +36,7 @@ def noisy(name: str, noise: str) -> Staquia:
 
 
 def encode_noisy(result: Result[Position, PositionError]) -> str:
-    if not result.ok and isinstance(result.error, CollisionRiskError):
+    if isinstance(result, Err) and isinstance(result.error, CollisionRiskError):
         return f"!collision:{result.error.position}:{result.error.random}"
     return encode(result)
 
@@ -96,6 +97,8 @@ def test_noise_matches_javascript() -> None:
                 core = system.core(first.position, high or second.position)
                 high = usable(core)
                 result = encode_noisy(core)
+            case _:
+                raise AssertionError(operation)
         if operation != "chain":
             high = None
         total += 1

@@ -36,7 +36,7 @@ def append(self: LexicalList[T], value: T) -> Result[LexicalItem[T], LexicalErro
     if item_id in self._items:
         return Err(LexicalError.duplicate_id(item_id))
     tail = self.tail()
-    if not tail.ok:
+    if isinstance(tail, Err):
         return Err(LexicalError.from_position(tail.error, item_id))
     item = LexicalItem(value, tail.value)
     if self._last is not None:
@@ -57,7 +57,7 @@ def appendleft(self: LexicalList[T], value: T) -> Result[LexicalItem[T], Lexical
     if item_id in self._items:
         return Err(LexicalError.duplicate_id(item_id))
     head = self.head()
-    if not head.ok:
+    if isinstance(head, Err):
         return Err(LexicalError.from_position(head.error, item_id))
     item = LexicalItem(value, head.value)
     if self._first is not None:

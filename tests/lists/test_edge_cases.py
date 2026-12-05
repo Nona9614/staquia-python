@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from staquia import LexicalList
+from staquia import Err, LexicalList
 from tests.support.lists import (
     List,
     Value,
@@ -126,7 +126,7 @@ def test_lexical_list_threshold_and_rebalance() -> None:
         assert first is not None and last is not None
         before = positions(items)
         moved = items.move(last.id, after=first.id, before=first.next)
-        if not moved.ok:
+        if isinstance(moved, Err):
             assert_links(items, order)
             assert positions(items) == before, "A failed move must not change any position."
             assert moved.error.kind == "position"

@@ -20,7 +20,8 @@ def test_lexical_list_select() -> None:
     """Should select an item and clear the selection with a missing id."""
     items = create([1, 2, 3])
     items.selected = 2
-    assert items.selected is not None and items.selected.id == 2
+    selected = items.selected
+    assert selected is not None and selected.id == 2
     items.selected = 4
     assert items.selected is None
     items.selected = 1

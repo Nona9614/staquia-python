@@ -38,7 +38,7 @@ def move(
     if item.previous == after and item.next == before:
         return Ok(item)
     result = new_position(self, left, right)
-    if not result.ok:
+    if isinstance(result, Err):
         return Err(LexicalError.from_position(result.error, item_id))
     # Unlinks the item from its place and wires it into the new one
     unlink(self, item.previous, item.next)

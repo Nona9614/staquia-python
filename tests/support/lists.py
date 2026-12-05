@@ -7,7 +7,7 @@ from collections.abc import Hashable
 from dataclasses import dataclass
 from typing import Any
 
-from staquia import LexicalError, LexicalItem, LexicalList, Ok, Result, Staquia
+from staquia import Err, LexicalError, LexicalItem, LexicalList, Ok, Result, Staquia
 
 
 @dataclass
@@ -44,7 +44,7 @@ def position(offset: int) -> str:
 
 
 def assert_lexical_error(result: Result[Any, LexicalError], expected: str) -> None:
-    assert not result.ok, f"A failure of type '{expected}' was expected but the operation succeeded."
+    assert isinstance(result, Err), f"A failure of type '{expected}' was expected but the operation succeeded."
     assert result.error.kind == expected
 
 

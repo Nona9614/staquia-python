@@ -21,11 +21,16 @@ class ThresholdReachedError(PositionError):
 
     __match_args__ = ("position", "length", "threshold")
 
-    position: PositionLike
+    _position: PositionLike
+
+    @property
+    def position(self) -> PositionLike:
+        """The position the error is about."""
+        return self._position
 
     def __init__(self, position: PositionLike, length: int, threshold: int) -> None:
         super().__init__(f"The position \"{position}\" with '{length}' reached the threshold '{threshold}'.")
-        self.position = position
+        self._position = position
         self.length = length
         self.threshold = threshold
 
@@ -44,12 +49,17 @@ created at the same time.
 
     __match_args__ = ("position", "random")
 
-    position: PositionLike
+    _position: PositionLike
+
+    @property
+    def position(self) -> PositionLike:
+        """The position the error is about."""
+        return self._position
 
     def __init__(self, position: PositionLike, random: int) -> None:
         super().__init__(
             f'The position "{position}" only has room for {random} of its random digits, so it is more likely to '
             "collide with a position created at the same time."
         )
-        self.position = position
+        self._position = position
         self.random = random

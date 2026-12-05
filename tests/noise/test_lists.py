@@ -128,7 +128,7 @@ def test_noise_collision_risk() -> None:
     seen = []
     for _ in range(40):
         result = system.core(low, high)
-        if result.ok:
+        if isinstance(result, Ok):
             position = result.value
         else:
             error = result.error

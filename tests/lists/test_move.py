@@ -166,4 +166,5 @@ def test_lexical_list_move_keeps_selection() -> None:
     items.selected = 1
     items.move(1, after=3).unwrap()
     assert items.selected is items.last
-    assert items.selected is not None and items.selected.id == 1
+    selected = items.selected
+    assert selected is not None and selected.id == 1
