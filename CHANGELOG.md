@@ -2,11 +2,13 @@
 
 Select a version below to view the changelog history:
 
-- [Unreleased](#unreleased)
-- [Staquia 0.1.1](#v011) **Current**
+- [Staquia 0.1.2](#v012) **Current**
+- [Staquia 0.1.1](#v011)
 - [Staquia 0.1.0](#v010)
 
-## Unreleased
+## V0.1.2
+
+The same positions as 0.1.1, the JavaScript library 0.9.0, the Rust crate 0.5.0, the C# library 0.3.0, the Java library 0.2.0, the Swift package 0.2.0 and the Go module 0.1.0.
 
 - `mypy --strict` and pyright accept SQLAlchemy 2 models (`Mapped[str]`) and Django fields as list values: the `Item` protocol reads `id` and `position` as read-only properties, and the list writes `position` with `setattr`.
 - The list writes a position into a value only when it changes, so a trusted `set` no longer marks every loaded SQLAlchemy object as dirty.

@@ -47,7 +47,7 @@ from staquia.lists.item import Item, LexicalItem
 from staquia.lists.lexical_list import LexicalList
 from staquia.result import Err, Ok, Result
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 # In the order of the API reference: the entry points first, then the results, the noise and the errors
 __all__ = [  # noqa: RUF022
