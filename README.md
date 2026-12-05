@@ -14,7 +14,7 @@ Short lexicographic positions for ordered lists: moving an item writes one row.
 
 - Zero dependencies, pure Python, fully typed (`py.typed`, checked with strict mypy).
 - Nothing raises: every operation returns an `Ok` or an `Err` you can `match`.
-- The same positions as the JavaScript and Rust libraries, checked with more than 50,000 recorded operations.
+- The same positions in all seven languages, checked with more than 50,000 recorded operations.
 
 Staquia is a configurable, zero dependency, lexicographic **position** algorithm. It solves the reinsertion and sorting problem of long lists: every item stores a short string position, and sorting those strings gives the order of the list.
 
@@ -22,7 +22,19 @@ When an item is moved, only **its own** position changes, the surrounding items 
 
 To have a full detailed explanation you can go to the [documentation site](https://nona9614.github.io/staquia/#view=get-started&lang=python) (how positions work, using them in a database, error handling), and every class and function is in the [API reference](https://nona9614.github.io/staquia-python/staquia.html).
 
-This package is the Python version of the [staquia](https://github.com/Nona9614/staquia-js) JavaScript library (0.8.0) and the [staquia](https://github.com/Nona9614/staquia-rust) Rust crate (0.4.0), also available for [C#](https://github.com/Nona9614/staquia-csharp). For the same system and operations all of them create **the same positions**, so a Python server can read and write the positions stored by a JavaScript app. The tests of the repository replay more than 50,000 operations recorded with the JavaScript library and assert the same strings.
+<!-- stq:begin libraries -->
+This package is the Python version of Staquia, which exists in seven languages. For the same system and operations all of them create **the same positions**, so a Python server can read and write the positions stored by a JavaScript app. The tests of the repository replay more than 50,000 operations recorded with the JavaScript library and assert the same strings.
+
+| Language | Package | Version |
+| -------- | ------- | ------- |
+| JavaScript | [staquia on npm](https://www.npmjs.com/package/staquia) | 0.8.0 |
+| Rust | [staquia on crates.io](https://crates.io/crates/staquia) | 0.4.0 |
+| Python (this one) | [staquia on PyPI](https://pypi.org/project/staquia/) | 0.1.1 |
+| C# | [Staquia on NuGet](https://www.nuget.org/packages/Staquia) | 0.2.0 |
+| Java | [io.github.nona9614:staquia on Maven Central](https://central.sonatype.com/artifact/io.github.nona9614/staquia) | 0.1.0 |
+| Swift | [staquia-swift (Swift Package Manager)](https://github.com/Nona9614/staquia-swift) | 0.1.0 |
+| Go | [github.com/Nona9614/staquia-go](https://pkg.go.dev/github.com/Nona9614/staquia-go) | not tagged yet |
+<!-- stq:end libraries -->
 
 - [Install](#install)
 - [Quick start](#quick-start)
@@ -47,7 +59,7 @@ Or `uv add staquia`, `poetry add staquia`... The package has no dependencies and
 
 ## Quick start
 
-Any object with an `id` and a `position` attribute works: a Django or SQLAlchemy model, a dataclass, a pydantic model.
+Any object with an `id` and a `position` attribute works: a Django or SQLAlchemy model, a dataclass, a pydantic model. `mypy --strict` and pyright accept them all as `LexicalList[Task]`, SQLAlchemy's `Mapped[str]` columns included.
 
 ```pycon
 >>> from dataclasses import dataclass
@@ -59,12 +71,12 @@ Any object with an `id` and a `position` attribute works: a Django or SQLAlchemy
 ...     title: str
 ...     position: str = ""
 
->>> tasks = LexicalList(Staquia.alphabet())
+>>> tasks: LexicalList[Task] = LexicalList(Staquia.alphabet())
 
 >>> # Every operation returns a Result: an Ok with the value, or an Err with what failed
 >>> for task in (Task(1, "Write"), Task(2, "Review"), Task(3, "Publish")):
 ...     added = tasks.append(task)  # "mmmmm", "mmmmn" and "mmmmo", each with a random digit (the low noise)
-...     if not added.ok:
+...     if isinstance(added, Err):
 ...         print(added.error)  # for example a repeated id
 
 >>> # Moves "Publish" between "Write" and "Review": only its position changes, save this one row
@@ -182,7 +194,7 @@ A `Position` is an immutable value: its digits and the signature of the system t
 
 ## Results and errors
 
-Every operation that can fail returns a `Result`: an `Ok` with its `value`, or an `Err` with its `error`. Check `result.ok` or `match` it, and handle the error: it tells what failed and how to fix it. `unwrap()` returns the value or raises the error, without saying why it was not expected: keep it as a last resort, for scripts and tests.
+Every operation that can fail returns a `Result`: an `Ok` with its `value`, or an `Err` with its `error`. Check it with `match` or `isinstance(result, Err)`, and handle the error: it tells what failed and how to fix it. `result.ok` works too, but only mypy narrows `if result.ok:` to the `Ok` (pyright and Pylance narrow `match`, `isinstance` and `result.ok is True`). `unwrap()` returns the value or raises the error, without saying why it was not expected: keep it as a last resort, for scripts and tests.
 
 ```pycon
 >>> from staquia import Err, InvalidCharacterError, Ok, ThresholdReachedError
@@ -231,7 +243,7 @@ The position errors share the base `PositionError`, with the `position` they are
 | `rebalance()` | spaces every position again keeping the order |
 | `repair(id, reach=8)` | spaces again only the positions around an item, to retry after its gap is full |
 | `head()` / `tail()` | the position a new item would get at the start / end |
-| `len(items)`, `for item in items`, `reversed(items)`, `items[i]`, `id in items`, `items.get(id)`, `items.first`, `items.last` | reading, like a Python sequence |
+| `len(items)`, `for item in items`, `reversed(items)`, `items[i]`, `id in items`, `items.get(id)`, `items.first`, `items.last` | reading, like a Python sequence of `LexicalItem`s: `item.value` is your object |
 | `items.selected = id` | the selected item, cleared when it is removed |
 
 When an operation fails, neither the list nor your values are changed. The operations return the items to save: `append`, `appendleft` and `move` the item, `set` the affected items and the list, `sort` and `rebalance` the affected items and every item, and `repair` the affected items.
@@ -270,11 +282,22 @@ True
 
 ```
 
+`repair` takes any item next to the full gap: the item before it, or the one after it when the move goes to the top and there is no item before it (`tasks.repair(after if after is not None else before)`).
+
 The new positions are as short as possible, at most two digits longer than `N`. When the items don't fit in that length the reach is doubled and it tries again; a window that reaches an end of the list stacks its positions from the other side, and one that covers the whole list is a `rebalance`.
 
 ## Storing positions in a database
 
-Store the position in a text column of the preset's `max_length` (25), with a binary collation so the database compares it byte by byte, and a unique constraint per list, checked at the end of the transaction:
+<!-- stq:begin database -->
+Store the position in a text column and always read the rows `ORDER BY position`. The database **must compare the positions byte by byte** (a binary collation), otherwise its order won't match the library order: many collations ignore symbols like the `!` zero, or the letter case.
+
+| Database   | Binary collation                                            |
+| ---------- | ----------------------------------------------------------- |
+| PostgreSQL | `COLLATE "C"` or `COLLATE "POSIX"`                          |
+| MySQL      | `utf8mb4_bin`                                               |
+| SQL Server | `Latin1_General_100_BIN2_UTF8` (or any `_BIN2` collation)   |
+| SQLite     | `BINARY` (the default)                                      |
+| MongoDB    | The default string comparison, without a `collation` option |
 
 ```sql
 -- PostgreSQL
@@ -283,13 +306,17 @@ CREATE TABLE tasks (
   list_id  integer NOT NULL,
   title    text NOT NULL,
   position varchar(25) COLLATE "C" NOT NULL,
+  -- One position per list, checked at the end of the transaction
   CONSTRAINT tasks_position UNIQUE (list_id, position) DEFERRABLE INITIALLY DEFERRED
 );
 ```
 
-Only PostgreSQL can defer the unique check to the end of the transaction. SQLite (whose default `BINARY` collation is already right: drop `COLLATE` and `DEFERRABLE`, keep a plain `UNIQUE (list_id, position)`), MySQL and SQL Server check it row by row or statement by statement, so a `repair` or `rebalance` saved row by row can fail: a new position may still belong to a row saved a moment later. Save those rows in two steps in the same transaction: first `UPDATE tasks SET position = CONCAT(' ', id) WHERE id IN (...)`, then the new positions.
+`varchar(25)` holds every position of the presets. Check the collation once when you create the table: `SELECT collation_name FROM information_schema.columns WHERE table_name = 'tasks' AND column_name = 'position'` must name a binary collation (empty means the database default, which is rarely binary). A wrong collation fails late, at the first position with a `!`: loading the rows returns a `"not-ordered"` error that shows both positions. `untrusted=True` would hide it and rewrite positions on every load, so fix the collation instead.
 
-Read the rows `ORDER BY position` into a list with `set(rows)`, and save only the rows each operation returns. The [Database chapter](https://nona9614.github.io/staquia/#view=database&lang=python) has the collations of every database and how to migrate an integer order column.
+Only PostgreSQL can defer the unique check to the end of the transaction. SQLite (drop `COLLATE` and `DEFERRABLE`, keep a plain `UNIQUE (list_id, position)`), MySQL and SQL Server check it row by row or statement by statement, so a `repair` or `rebalance` saved row by row can fail: a new position may still belong to a row saved a moment later. Save those rows in two steps in the same transaction: first `UPDATE tasks SET position = CONCAT(' ', id) WHERE id IN (...)`, then the new positions.
+
+Read the rows `ORDER BY position` into a list with `set(rows)`, and save only the rows each operation returns. A new row has no id until the `INSERT`, so take its position first, `items.tail()` for the end or `items.head()` for the top, and let the database give the id: `INSERT INTO tasks (list_id, title, position) VALUES (...) RETURNING id`. The [Database chapter](https://nona9614.github.io/staquia/#view=database&lang=python) has the tables for SQLite, MySQL and SQL Server, the ORM recipes and how to migrate an integer order column.
+<!-- stq:end database -->
 
 ## Concurrent edits (noise)
 

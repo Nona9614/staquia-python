@@ -13,17 +13,32 @@ class Item(Protocol):
     model...
 
     The list reads the ``id`` (any hashable value but ``None``) and writes the new position string into
-    ``position``, the column to save.
+    ``position``, the column to save. Both are read-only here so that ``mypy --strict`` and pyright accept
+    SQLAlchemy's ``Mapped[str]`` and Django's fields as well as a plain ``str``: the list writes ``position`` through
+    ``setattr``.
     """
 
     @property
     def id(self) -> Hashable: ...
 
-    position: str
+    @property
+    def position(self) -> object: ...
 
 
 T = TypeVar("T", bound=Item)
 """The class of the values of a list."""
+
+
+def stored_position(value: Item) -> str:
+    """The position string of a value as it was stored, ``""`` when it has none."""
+    stored = value.position
+    return "" if stored is None else str(stored)
+
+
+def write_position(value: Item, position: str) -> None:
+    """Writes a position string into a value, only when it changes (an ORM then sees only the rows that did)."""
+    if stored_position(value) != position:
+        setattr(value, "position", position)  # noqa: B010 - the protocol declares it read-only, see Item
 
 
 class LexicalItem(Generic[T]):
@@ -41,11 +56,11 @@ class LexicalItem(Generic[T]):
         self._position = position
         self._previous: Hashable | None = None
         self._next: Hashable | None = None
-        value.position = str(position)
+        write_position(value, str(position))
 
     def reposition(self, position: Position) -> None:
         """Gives the item a new position, writing it into the value too."""
-        self._value.position = str(position)
+        write_position(self._value, str(position))
         self._position = position
 
     @property

@@ -8,6 +8,9 @@ Select a version below to view the changelog history:
 
 ## Unreleased
 
+- `mypy --strict` and pyright accept SQLAlchemy 2 models (`Mapped[str]`) and Django fields as list values: the `Item` protocol reads `id` and `position` as read-only properties, and the list writes `position` with `setattr`.
+- The list writes a position into a value only when it changes, so a trusted `set` no longer marks every loaded SQLAlchemy object as dirty.
+- README: `isinstance(result, Err)` and `match` narrow in pyright and Pylance (`if result.ok:` only in mypy); the quick start annotates `LexicalList[Task]`; the shared database section and package table.
 - The not-ordered error of `set` names the two positions as they were received, and tells first to check that the database compares positions byte by byte (Postgres: `COLLATE "C"`): rows read with `ORDER BY position` come out of order with a wrong collation, and `untrusted=True` would hide that. Before, it only suggested `untrusted=True`.
 - The README and the API reference show the Staquia icon, as its logo and favicon.
 

@@ -9,7 +9,7 @@ from staquia.entities.number_system import NumberSystem
 from staquia.entities.position import Position
 from staquia.errors.lexical import LexicalError
 from staquia.errors.position import PositionError
-from staquia.lists.item import LexicalItem, T
+from staquia.lists.item import LexicalItem, T, stored_position
 from staquia.lists.spacing import fill, respace
 from staquia.result import Err, Ok, Result
 
@@ -45,7 +45,10 @@ def replace(
             previous, current = positions[i - 1], positions[i]
             assert previous is not None and current is not None
             if not previous < current:
-                return Err(LexicalError.not_ordered(i, rows[i - 1].id, rows[i - 1].position, rows[i].id, rows[i].position))
+                before, row = rows[i - 1], rows[i]
+                return Err(
+                    LexicalError.not_ordered(i, before.id, stored_position(before), row.id, stored_position(row))
+                )
     # Everything is valid: replaces the content
     self.clear()
     affected: list[LexicalItem[T]] = []
@@ -83,7 +86,7 @@ def forge_rows(system: NumberSystem, rows: list[T], untrusted: bool) -> list[Pos
     """The stored position of every row: ``None`` for the empty or invalid ones, an error if they must be valid."""
     originals: list[Position | None] = []
     for row in rows:
-        stored = row.position or ""
+        stored = stored_position(row)
         reason: PositionError | None = None
         if stored:
             forged = system.forge(stored)
