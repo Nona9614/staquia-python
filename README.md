@@ -228,6 +228,29 @@ Errors are returned, not raised, because some of them are warnings with a valid 
 
 The position errors share the base `PositionError`, with the `position` they are about.
 
+For what `match` says at length, `Ok` and `Err` share the helpers of Rust's `Result`. Each runs on its own side and returns the other one as it is, so they need no check first, and mypy and pyright keep both types through a chain:
+
+| Helper | On an `Ok` | On an `Err` |
+| --- | --- | --- |
+| `map(fn)` | changes the value | returns the same error |
+| `map_err(fn)` | returns the same value | changes the error, like into one of your app |
+| `and_then(fn)` | calls the next operation that can fail | returns the same error, `fn` is not called |
+| `or_else(fn)` | returns the same value | recovers with an operation that can fail |
+| `unwrap_or(default)`, `unwrap_or_else(fn)` | the value | the fallback, without raising |
+| `is_ok_and(fn)`, `is_err_and(fn)` | `fn(value)`, `False` | `False`, `fn(error)` |
+| `inspect(fn)`, `inspect_err(fn)` | calls `fn` with the value | calls `fn` with the error |
+
+```pycon
+>>> from staquia import SystemOverflowError
+
+>>> system.start().and_then(system.next).map(str).unwrap_or("none")  # stops at the first error
+'mmmmn!'
+>>> last = system.forge("zzzzz").unwrap()
+>>> system.next(last).is_err_and(lambda error: isinstance(error, SystemOverflowError))
+True
+
+```
+
 ## Lexical list
 
 `LexicalList` keeps the order of your values and their positions in sync, as a doubly linked list of ids. It reads the `id` of your objects and writes every new position string into their `position` attribute.

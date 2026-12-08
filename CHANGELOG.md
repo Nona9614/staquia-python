@@ -9,6 +9,7 @@ Select a version below to view the changelog history:
 
 ## Unreleased
 
+- `Ok` and `Err` get the helpers of Rust's `Result`: `map`, `map_err`, `and_then`, `or_else`, `unwrap_or`, `unwrap_or_else`, `is_ok_and`, `is_err_and`, `inspect` and `inspect_err`, like the JavaScript library 0.10.0. They are typed for mypy and pyright, which keep the value and error types through a chain.
 - Pyright (and so Pylance) reports no errors in the package or the tests: the results are narrowed with `isinstance`, and `PositionError.position` is a read-only property, so `SystemOverflowError.position` and the other subclasses can be a `PositionLike` without `None`. CI runs pyright next to mypy.
 
 ## V0.1.2
