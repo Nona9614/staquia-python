@@ -2,12 +2,14 @@
 
 Select a version below to view the changelog history:
 
-- [Unreleased](#unreleased)
-- [Staquia 0.1.2](#v012) **Current**
+- [Staquia 0.2.0](#v020) **Current**
+- [Staquia 0.1.2](#v012)
 - [Staquia 0.1.1](#v011)
 - [Staquia 0.1.0](#v010)
 
-## Unreleased
+## V0.2.0
+
+The same positions as 0.1.2, the JavaScript library 0.10.0, the Rust crate 0.6.0, the C# library 0.4.0, the Java library 0.3.0, the Swift package 0.2.0 and the Go module 0.1.0.
 
 - `Ok` and `Err` get the helpers of Rust's `Result`: `map`, `map_err`, `and_then`, `or_else`, `unwrap_or`, `unwrap_or_else`, `is_ok_and`, `is_err_and`, `inspect` and `inspect_err`, like the JavaScript library 0.10.0. They are typed for mypy and pyright, which keep the value and error types through a chain.
 - Pyright (and so Pylance) reports no errors in the package or the tests: the results are narrowed with `isinstance`, and `PositionError.position` is a read-only property, so `SystemOverflowError.position` and the other subclasses can be a `PositionLike` without `None`. CI runs pyright next to mypy.

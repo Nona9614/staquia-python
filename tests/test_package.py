@@ -7,7 +7,7 @@ from tests.conftest import FIXTURES, fixture_rows
 
 
 def test_has_a_version() -> None:
-    assert staquia.__version__ == "0.1.2"
+    assert staquia.__version__ == "0.2.0"
 
 
 @pytest.mark.parametrize("name", ["positions.tsv", "list.tsv", "noise.tsv"])
