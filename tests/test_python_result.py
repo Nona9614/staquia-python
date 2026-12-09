@@ -1,7 +1,7 @@
 """Python-only behavior of Ok and Err: pattern matching, unwrap and immutability."""
 
 import dataclasses
-from typing import NoReturn
+from typing import Literal, NoReturn
 
 import pytest
 
@@ -108,3 +108,23 @@ def test_inspect_and_inspect_err_return_the_same_result() -> None:
     assert err.inspect(never).inspect_err(seen.append) is err
     assert isinstance(err, Err)
     assert seen == [5, err.error]
+
+
+@dataclasses.dataclass(frozen=True)
+class AppOk:
+    """The ``Ok`` of an app, written apart from staquia: it only shares the ``ok`` flag."""
+
+    value: int
+
+    @property
+    def ok(self) -> Literal[True]:
+        return True
+
+
+def test_and_then_and_or_else_accept_the_result_of_an_app() -> None:
+    chained = divide(10, 2).and_then(lambda value: AppOk(value * 10))
+    assert isinstance(chained, AppOk)
+    assert chained.value == 50
+    recovered = divide(10, 0).or_else(lambda error: AppOk(len(str(error))))
+    assert isinstance(recovered, AppOk)
+    assert recovered.value == 7

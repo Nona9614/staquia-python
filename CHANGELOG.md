@@ -2,10 +2,17 @@
 
 Select a version below to view the changelog history:
 
-- [Staquia 0.2.0](#v020) **Current**
+- [Staquia 0.2.1](#v021) **Current**
+- [Staquia 0.2.0](#v020)
 - [Staquia 0.1.2](#v012)
 - [Staquia 0.1.1](#v011)
 - [Staquia 0.1.0](#v010)
+
+## V0.2.1
+
+The same positions as 0.2.0 and the JavaScript library 0.11.0.
+
+- `and_then` and `or_else` accept any result with an `ok` flag (the new `SupportsOk` protocol), like the `Ok` and `Err` classes of an app: mypy and pyright rejected them before, as the function had to return staquia's classes. Like the JavaScript library 0.11.0.
 
 ## V0.2.0
 

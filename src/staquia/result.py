@@ -29,13 +29,23 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Generic, Literal, NoReturn, TypeVar, Union
+from typing import Any, Generic, Literal, NoReturn, Protocol, TypeVar, Union
 
 T_co = TypeVar("T_co", covariant=True)
 E_co = TypeVar("E_co", bound=Exception, covariant=True)
 U = TypeVar("U")
 F = TypeVar("F", bound=Exception)
-R = TypeVar("R", bound="Ok[Any] | Err[Any]")
+
+
+class SupportsOk(Protocol):
+    """Any result with an ``ok`` flag: what ``and_then`` and ``or_else`` accept from their function, so it may
+    return the ``Ok`` and ``Err`` classes of your app as well as staquia's."""
+
+    @property
+    def ok(self) -> bool: ...
+
+
+R = TypeVar("R", bound=SupportsOk)
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,7 +105,7 @@ class Ok(Generic[T_co]):
         """
         return function(self.value)
 
-    def or_else(self, function: Callable[[Any], Ok[Any] | Err[Any]]) -> Ok[T_co]:
+    def or_else(self, function: Callable[[Any], SupportsOk]) -> Ok[T_co]:
         """The same ``Ok``; on an ``Err``, the result of ``function`` called with the error."""
         return self
 
@@ -174,7 +184,7 @@ class Err(Generic[E_co]):
         """
         return Err(function(self.error))
 
-    def and_then(self, function: Callable[[Any], Ok[Any] | Err[Any]]) -> Err[E_co]:
+    def and_then(self, function: Callable[[Any], SupportsOk]) -> Err[E_co]:
         """The same ``Err``, and ``function`` is not called; on an ``Ok``, the result of ``function``."""
         return self
 
